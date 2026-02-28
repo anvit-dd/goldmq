@@ -1,4 +1,4 @@
-package utils
+package protocol
 
 import (
 	"fmt"
@@ -6,27 +6,29 @@ import (
 	"net"
 )
 
-func ReadPacket(packet net.Conn) (byte, uint32, []byte, error) {
+func ReadPacket(packet net.Conn) (byte, []byte, error) {
 	firstByte := make([]byte, 1)
 	_, err := io.ReadFull(packet, firstByte)
 	if err != nil {
-		return 0, 0, nil, fmt.Errorf("failed to read packet type: %w", err)
+		return 0, nil, fmt.Errorf("failed to read packet type: %w", err)
 	}
 	fixedHeader := firstByte[0]
 
 	remLength, err := readRemainingLength(packet)
 	if err != nil {
-		return 0, 0, nil, fmt.Errorf("failed to read remaining length: %w", err)
+		return 0, nil, fmt.Errorf("failed to read remaining length: %w", err)
 	}
-
+	if remLength > MaxRemainingLength {
+		return 0, nil, fmt.Errorf("remaining length exceeded max limit: %w", err)
+	}
 	payLoad := make([]byte, remLength)
 
 	_, err = io.ReadFull(packet, payLoad)
 	if err != nil {
-		return 0, 0, nil, fmt.Errorf("failed to read remaining length: %w", err)
+		return 0, nil, fmt.Errorf("failed to read remaining length: %w", err)
 	}
 
-	return fixedHeader, uint32(remLength), payLoad, nil
+	return fixedHeader, payLoad, nil
 }
 
 func readRemainingLength(packet net.Conn) (int, error) {

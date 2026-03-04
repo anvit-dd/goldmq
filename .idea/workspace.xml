@@ -5,25 +5,24 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3217d4d3-c22c-4b84-8d01-c65649f0e247" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/internal/broker/broker.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/broker/client.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/broker/connection.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/broker/dispatcher.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/broker/server.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/packets/connectack.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/protocol/constants.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/protocol/readBinary.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/protocol/readString.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/packets/pingres.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cmd/server/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/cmd/server/main.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/client/client.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/packets/connect.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/packets/connect.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/packets/handlePacket.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/packets/handlePacket.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/utils/reader.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/protocol/reader.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/broker.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/broker/broker.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/client.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/broker/client.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/connection.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/broker/connection.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/dispatcher.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/broker/dispatcher.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/packets/connectack.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/packets/connectack.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CopilotPersistence">
+    <persistenceIdMap>
+      <entry key="_/Users/anvit/Documents/goldmq" value="3AGLkyPUSfQ7v7TUuWvt87vYhkf" />
+    </persistenceIdMap>
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">

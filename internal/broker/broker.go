@@ -9,6 +9,7 @@ import (
 type Broker struct {
 	clients  map[string]*Client
 	topics   map[string][]*Client
+	subs     *TopicRegistry
 	retained map[string][]byte
 	mu       sync.Mutex
 }
@@ -18,7 +19,15 @@ func NewBroker() *Broker {
 		clients:  make(map[string]*Client),
 		topics:   make(map[string][]*Client),
 		retained: make(map[string][]byte),
+		subs:     CreateTopicRegistry(),
 	}
+}
+
+func (b *Broker) RemoveClient(client *Client) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	delete(b.clients, client.ID)
+	b.subs.RemoveClient(client.ID)
 }
 
 func (b *Broker) RegisterClient(client *Client) {
@@ -27,8 +36,7 @@ func (b *Broker) RegisterClient(client *Client) {
 	}
 	b.mu.Lock()
 	existing := b.clients[client.ID]
-	client.Connected = true
-	client.LastPacket = time.Now()
+	b.touchClient(client)
 	b.clients[client.ID] = client
 	b.mu.Unlock()
 	// Close old connection outside the lock
@@ -37,4 +45,9 @@ func (b *Broker) RegisterClient(client *Client) {
 		existing.Connected = false
 		_ = existing.Conn.Close()
 	}
+}
+
+func (b *Broker) touchClient(client *Client) {
+	client.Connected = true
+	client.LastPacket = time.Now()
 }

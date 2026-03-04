@@ -31,9 +31,9 @@ func (b *Broker) Start() {
 	for {
 		conn, err := ln.Accept()
 		if err != nil {
-			log.Printf("Failed to accept connection: %v\n", err)
 			select {
 			case <-shutdown:
+				log.Printf("Failed to accept connection: %v\n", err)
 				return
 			default:
 				continue

@@ -1,8 +1,6 @@
 package packets
 
 import (
-	"fmt"
-
 	"github.com/anvit-dd/goldmq/internal/protocol"
 )
 
@@ -18,18 +16,6 @@ const (
 type CONNACKPacket struct {
 	SessionPresent bool
 	ReturnCode     byte
-}
-
-func (c *CONNACKPacket) Validate() (bool, error) {
-	if c.ReturnCode > ConnRefusedNotAuthorized { // Validate if return code exceeds the max error code
-		return false, fmt.Errorf("invalid return code: %d", c.ReturnCode)
-	}
-
-	// Session code must be false when connection is refused
-	if c.ReturnCode != ConnAccepted && c.SessionPresent {
-		return false, fmt.Errorf("session present must be false when connection refused")
-	}
-	return true, nil
 }
 
 func (c *CONNACKPacket) Encode() ([]byte, error) {

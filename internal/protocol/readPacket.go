@@ -49,3 +49,19 @@ func readRemainingLength(packet net.Conn) (int, error) {
 	}
 	return 0, fmt.Errorf("malformed remaining length")
 }
+
+func EncodeRemainingLength(length int) []byte {
+	var encoded []byte
+	for {
+		digit := length % 128
+		length /= 128
+		if length > 0 {
+			digit |= 0x80
+		}
+		encoded = append(encoded, byte(digit))
+		if length == 0 {
+			break
+		}
+	}
+	return encoded
+}

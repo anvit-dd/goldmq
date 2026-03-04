@@ -6,19 +6,23 @@ import (
 )
 
 func ReadString(payload []byte, cnt *int) (string, error) {
+	if *cnt >= len(payload) {
+		return "", fmt.Errorf("missing length field")
+	}
 	if *cnt+2 > len(payload) {
-		return "", fmt.Errorf("error: malformed protocol name")
+		return "", fmt.Errorf("insufficient bytes for length field")
 	}
 
-	NameLength := int(binary.BigEndian.Uint16(payload[*cnt:]))
-	if *cnt+NameLength > len(payload) {
-		return "", fmt.Errorf("error: malformed protocol name")
+	lenField := int(binary.BigEndian.Uint16(payload[*cnt:]))
+	if lenField > MaxUTF8StringLength {
+		return "", fmt.Errorf("string length %d exceeds max allowed %d", lenField, MaxUTF8StringLength)
 	}
+	if *cnt+2+lenField > len(payload) {
+		return "", fmt.Errorf("string length %d exceeds payload (%d bytes remaining)", lenField, len(payload)-*cnt-2)
+	}
+
 	*cnt += 2
-	if *cnt+NameLength > len(payload) {
-		return "", fmt.Errorf("error: malformed packet")
-	}
-	strValue := string(payload[*cnt : *cnt+NameLength])
-	*cnt += NameLength
+	strValue := string(payload[*cnt : *cnt+lenField])
+	*cnt += lenField
 	return strValue, nil
 }

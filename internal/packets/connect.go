@@ -1,8 +1,6 @@
 package packets
 
 import (
-	"encoding/binary"
-	"errors"
 	"fmt"
 
 	"github.com/anvit-dd/goldmq/internal/protocol"
@@ -78,10 +76,6 @@ func ParseCONNECT(payload []byte) (ConnectPacket, error) {
 	cp.ProtocolVersion = payload[cnt]
 	cnt++
 
-	if cp.ProtocolVersion != 4 {
-		return cp, fmt.Errorf("unsupported protocol version")
-	}
-
 	// Connect Flags
 	if cnt >= len(payload) {
 		return cp, fmt.Errorf("missing connect flags")
@@ -110,20 +104,16 @@ func ParseCONNECT(payload []byte) (ConnectPacket, error) {
 	}
 
 	// Keep Alive
-	if cnt+2 > len(payload) {
-		return cp, fmt.Errorf("missing keep alive")
+	keepAlive, err := protocol.ReadUint16(payload, &cnt)
+	if err != nil {
+		return cp, err
 	}
-	cp.KeepAlive = binary.BigEndian.Uint16(payload[cnt : cnt+2])
-	cnt += 2
+	cp.KeepAlive = keepAlive
 
 	// Client Identifier
 	clientID, err := protocol.ReadString(payload, &cnt)
 	if err != nil {
 		return cp, err
-	}
-
-	if len(clientID) == 0 {
-		return cp, errors.New("client id is empty")
 	}
 
 	cp.ClientIdentifier = clientID

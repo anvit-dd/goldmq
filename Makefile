@@ -17,6 +17,7 @@ run:
 test:
 	@echo "Testing..."
 	@go test ./... -v
+	@go test -race ./...
 
 # Clean the binary
 clean:

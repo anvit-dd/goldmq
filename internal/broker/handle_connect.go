@@ -60,5 +60,6 @@ func (b *Broker) HandleCONNECT(client *Client, payload []byte) (bool, error) {
 	}
 	b.RegisterClient(client)
 	log.Printf("Client connected: %s (%s)", client.ID, client.Conn.RemoteAddr())
+	client.StartWriter()
 	return true, nil
 }

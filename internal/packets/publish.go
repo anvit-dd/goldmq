@@ -3,6 +3,7 @@ package packets
 import (
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"log"
 	"strings"
 
@@ -59,6 +60,54 @@ func ParsePublish(fixedHeader byte, payload []byte) (PublishPacket, error) {
 	pp.Payload = payload[cnt:]
 
 	return pp, nil
+}
+
+func (pp *PublishPacket) EncodePublishPacket(subQos byte) ([]byte, error) {
+	if subQos > 2 {
+		return nil, fmt.Errorf("invalid qos %d", subQos)
+	}
+	if len(pp.TopicName) == 0 {
+		return nil, fmt.Errorf("topic name is empty")
+	}
+	if len(pp.TopicName) > protocol.MaxUTF8StringLength {
+		return nil, fmt.Errorf("topic name too long: %d", len(pp.TopicName))
+	}
+	if subQos > 0 && pp.MessageID == 0 {
+		return nil, fmt.Errorf("missing message id for qos %d", subQos)
+	}
+
+	var subpp []byte
+	varHeader := make([]byte, 2+len(pp.TopicName))
+	binary.BigEndian.PutUint16(varHeader[0:2], uint16(len(pp.TopicName)))
+	copy(varHeader[2:], pp.TopicName)
+
+	if subQos > 0 {
+		messageID := make([]byte, 2)
+		binary.BigEndian.PutUint16(messageID, pp.MessageID)
+		varHeader = append(varHeader, messageID...)
+	}
+
+	remLength := len(varHeader) + len(pp.Payload)
+	if remLength > protocol.MaxRemainingLength {
+		return nil, fmt.Errorf("remaining length too large: %d", remLength)
+	}
+
+	encodedRemLength := protocol.EncodeRemainingLength(remLength)
+
+	dupFlag := byte(0)
+	if pp.Dup {
+		dupFlag = 1
+	}
+	retainFlag := byte(0)
+	if pp.Retain {
+		retainFlag = 1
+	}
+	fixedHeader := protocol.PUBLISH<<4 | dupFlag<<3 | subQos<<1 | retainFlag
+	subpp = append(subpp, fixedHeader)
+	subpp = append(subpp, encodedRemLength...)
+	subpp = append(subpp, varHeader...)
+	subpp = append(subpp, pp.Payload...)
+	return subpp, nil
 }
 
 // Only for QoS 1

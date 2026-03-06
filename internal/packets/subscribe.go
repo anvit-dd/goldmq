@@ -64,7 +64,7 @@ func ParseSubscribe(fixedHeader byte, payload []byte) (SubscribePacket, error) {
 }
 
 func CreateSUBACK(grantBytes []byte, sp SubscribePacket) ([]byte, error) {
-	if sp.MessageID < 0 || sp.MessageID > 0xFFFF {
+	if sp.MessageID > 0xFFFF {
 		return nil, fmt.Errorf("invalid message id %d", sp.MessageID)
 	}
 	remainingLength := 2 + len(grantBytes)

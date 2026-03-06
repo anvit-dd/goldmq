@@ -16,7 +16,7 @@ func (b *Broker) HandlePINGREQ(client *Client) {
 
 	packet := packets.CreatePINGRESPPacket()
 
-	_, err := client.Conn.Write(packet)
+	err := client.Enqueue(packet)
 	if err != nil {
 		log.Printf("Failed to send PINGRESP to client=%s addr=%s: %v",
 			client.ID,

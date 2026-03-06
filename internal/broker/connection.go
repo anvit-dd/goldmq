@@ -5,6 +5,7 @@ import (
 	"io"
 	"log"
 	"net"
+	"syscall"
 
 	"github.com/anvit-dd/goldmq/internal/protocol"
 )
@@ -15,7 +16,7 @@ func (b *Broker) HandleConnection(conn net.Conn) {
 	for {
 		fixedHeader, payload, err := protocol.ReadPacket(client.Conn)
 		if err != nil {
-			if errors.Is(err, net.ErrClosed) || errors.Is(err, io.EOF) {
+			if errors.Is(err, net.ErrClosed) || errors.Is(err, io.EOF) || errors.Is(err, syscall.ECONNRESET) {
 				if connected {
 					b.RemoveClient(client)
 				}
@@ -33,9 +34,6 @@ func (b *Broker) HandleConnection(conn net.Conn) {
 		if !connected && packetType != protocol.CONNECT {
 			log.Printf("protocol violation: first packet must be CONNECT, got %d", packetType)
 			_ = client.Conn.Close()
-			if connected {
-				b.RemoveClient(client)
-			}
 			return
 		}
 		if connected && packetType == protocol.CONNECT {
@@ -51,10 +49,19 @@ func (b *Broker) HandleConnection(conn net.Conn) {
 		log.Printf("Packet type: %d", packetType)
 		switch packetType {
 		case protocol.CONNECT:
-			ok, err := b.HandleCONNECT(client, payload)
-			if err != nil || !ok {
-				if err != nil {
-					log.Printf("HandleCONNECT error: %v", err)
+			_, err := b.HandleCONNECT(client, payload)
+			if err != nil {
+				if errors.Is(err, net.ErrClosed) ||
+					errors.Is(err, io.EOF) ||
+					errors.Is(err, syscall.ECONNRESET) {
+					if connected {
+						b.RemoveClient(client)
+					}
+					return
+				}
+				log.Println(err)
+				if connected {
+					b.RemoveClient(client)
 				}
 				return
 			}

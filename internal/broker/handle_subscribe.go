@@ -28,7 +28,7 @@ func (b *Broker) HandleSUBSCRIBE(c *Client, fixedHeader byte, payload []byte) (b
 	if err != nil {
 		return false, err
 	}
-	_, err = c.Conn.Write(subackPacket)
+	err = c.Enqueue(subackPacket)
 	if err != nil {
 		c.Close()
 		return false, fmt.Errorf("failed to send SUBACK: %w", err)

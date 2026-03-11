@@ -8,7 +8,7 @@ import (
 	"github.com/anvit-dd/goldmq/internal/protocol"
 )
 
-func (b *Broker) HandleCONNECT(client *Client, payload []byte) (bool, error) {
+func (b *Broker) HandleCONNECT(client *Client, payload []byte) error {
 
 	cp, err := packets.ParseCONNECT(payload)
 	if err != nil {
@@ -21,7 +21,7 @@ func (b *Broker) HandleCONNECT(client *Client, payload []byte) (bool, error) {
 			log.Printf("Failed to write CONNACK: %v", errWrite)
 		}
 		_ = client.Conn.Close()
-		return false, err
+		return err
 	}
 
 	log.Printf("CONNECT received: %s", cp.String())
@@ -33,7 +33,7 @@ func (b *Broker) HandleCONNECT(client *Client, payload []byte) (bool, error) {
 			log.Printf("Failed to write CONNACK: %v", errWrite)
 		}
 		_ = client.Conn.Close()
-		return false, errors.New("unsupported protocol version")
+		return errors.New("unsupported protocol version")
 	}
 
 	if cp.ClientIdentifier == "" && !cp.CleanSession() {
@@ -44,22 +44,21 @@ func (b *Broker) HandleCONNECT(client *Client, payload []byte) (bool, error) {
 			log.Printf("Failed to write CONNACK: %v", errWrite)
 		}
 		_ = client.Conn.Close()
-		return false, errors.New("client identifier rejected")
+		return errors.New("client identifier rejected")
 	}
 
-	client.ID = cp.ClientIdentifier
-	client.KeepAlive = cp.KeepAlive
+	session, sessionPresent := b.GetOrCreateSession(cp.ClientIdentifier, cp.KeepAlive, cp.CleanSession())
+	b.AttachClient(session, client)
 
-	connAck := packets.CreateConnACK(false, protocol.ConnAccepted)
+	connAck := packets.CreateConnACK(sessionPresent, protocol.ConnAccepted)
 
 	_, err = client.Conn.Write(connAck)
 	if err != nil {
 		log.Printf("Failed sending CONNACK: %v", err)
 		_ = client.Conn.Close()
-		return false, err
+		return err
 	}
-	b.RegisterClient(client)
-	log.Printf("Client connected: %s (%s)", client.ID, client.Conn.RemoteAddr())
+	log.Printf("Client connected: %s (%s)", session.ClientID, client.Conn.RemoteAddr())
 	client.StartWriter()
-	return true, nil
+	return nil
 }

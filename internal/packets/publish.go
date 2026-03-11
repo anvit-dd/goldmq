@@ -62,7 +62,7 @@ func ParsePublish(fixedHeader byte, payload []byte) (PublishPacket, error) {
 	return pp, nil
 }
 
-func (pp *PublishPacket) EncodePublishPacket(subQos byte) ([]byte, error) {
+func (pp *PublishPacket) EncodePublishPacket(nextMsgID uint16, subQos byte) ([]byte, error) {
 	if subQos > 2 {
 		return nil, fmt.Errorf("invalid qos %d", subQos)
 	}
@@ -83,7 +83,7 @@ func (pp *PublishPacket) EncodePublishPacket(subQos byte) ([]byte, error) {
 
 	if subQos > 0 {
 		messageID := make([]byte, 2)
-		binary.BigEndian.PutUint16(messageID, pp.MessageID)
+		binary.BigEndian.PutUint16(messageID, nextMsgID)
 		varHeader = append(varHeader, messageID...)
 	}
 

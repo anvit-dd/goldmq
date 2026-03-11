@@ -5,3 +5,4 @@
 goldmq
 ./tmp
 /.idea
+.oldtests/*

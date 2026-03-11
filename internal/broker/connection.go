@@ -45,11 +45,10 @@ func (b *Broker) HandleConnection(conn net.Conn) {
 			return
 		}
 
-		log.Printf("Raw header byte: %08b", fixedHeader)
 		log.Printf("Packet type: %d", packetType)
 		switch packetType {
 		case protocol.CONNECT:
-			_, err := b.HandleCONNECT(client, payload)
+			err := b.HandleCONNECT(client, payload)
 			if err != nil {
 				if errors.Is(err, net.ErrClosed) ||
 					errors.Is(err, io.EOF) ||
@@ -80,6 +79,8 @@ func (b *Broker) HandleConnection(conn net.Conn) {
 				}
 				return
 			}
+		case protocol.PUBACK:
+			
 		case protocol.SUBSCRIBE:
 			ok, err := b.HandleSUBSCRIBE(client, fixedHeader, payload)
 			if err != nil || !ok {

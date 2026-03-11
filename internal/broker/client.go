@@ -5,19 +5,31 @@ import (
 	"net"
 	"sync"
 	"time"
+
+	"github.com/anvit-dd/goldmq/internal/packets"
 )
 
 type Client struct {
-	ID            string
-	Conn          net.Conn
-	Broker        *Broker
-	KeepAlive     uint16
-	LastPacket    time.Time
-	Subscriptions map[string]byte // Topic -> QoS level
-	Connected     bool
-	SendQ         chan []byte
-	Done          chan struct{}
-	closeOnce     sync.Once
+	Conn       net.Conn
+	Broker     *Broker
+	Session    *Session
+	LastPacket time.Time
+	SendQ      chan []byte
+	Done       chan struct{}
+	closeOnce  sync.Once
+}
+
+type Session struct {
+	ClientID        string
+	KeepAlive       uint16
+	CleanSession    bool
+	Subscriptions   map[string]*SessionSubscription
+	ConnectedClient *Client
+	NextPacketID    uint16
+	InFlightIn      map[uint16]*InFlightIn
+	InFlightOut     map[uint16]*InFlightOut
+	Pending         []*packets.PublishPacket
+	mu              sync.RWMutex
 }
 
 func (c *Client) Close() {
@@ -30,13 +42,45 @@ func (c *Client) Close() {
 
 func NewClient(conn net.Conn, b *Broker) *Client {
 	return &Client{
-		Conn:          conn,
-		Broker:        b,
-		Subscriptions: make(map[string]byte),
-		SendQ:         make(chan []byte, b.queueSize),
-		Done:          make(chan struct{}),
+		Conn:   conn,
+		Broker: b,
+		SendQ:  make(chan []byte, b.queueSize),
+		Done:   make(chan struct{}),
 	}
 }
+
+func NewSession() *Session {
+	return &Session{
+		Subscriptions: make(map[string]*SessionSubscription),
+		InFlightIn:    map[uint16]*InFlightIn{},
+		InFlightOut:   map[uint16]*InFlightOut{},
+		Pending:       make([]*packets.PublishPacket, 0),
+		NextPacketID:  1,
+	}
+}
+
+func (s *Session) NextOutboundPacketID() uint16 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	packetID := s.NextPacketID
+	s.NextPacketID++
+
+	if s.NextPacketID == 0 {
+		s.NextPacketID = 1
+	}
+	if packetID == 0 {
+		packetID = 1
+		s.NextPacketID = 2
+	}
+
+	return packetID
+}
+
+//func (s *Session) AttachClient(c *Client) {
+//	s.ConnectedClient = c
+//	c.Session = s
+//}
 
 func (c *Client) Enqueue(msg []byte) error {
 	select {

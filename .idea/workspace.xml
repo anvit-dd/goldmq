@@ -5,34 +5,36 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3217d4d3-c22c-4b84-8d01-c65649f0e247" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/internal/broker/client_failures_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/broker/connection_lifecycle_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/broker/handle_connect_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/broker/handle_disconnect_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/broker/handle_pingreq_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/broker/handle_publish_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/broker/handle_subscribe_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/broker/handler_failures_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/broker/helpers_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/broker/qos_negotiation_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/broker/topic_registry_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/packets/ack_packets_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/packets/connect_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/packets/publish_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/packets/subscribe_test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/internal/protocol/protocol_test.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/broker/inflights.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Makefile" beforeDir="false" afterPath="$PROJECT_DIR$/Makefile" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/broker/broker.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/broker/broker.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/broker/client.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/broker/client.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/client_failures_test.go" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/broker/connection.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/broker/connection.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/connection_lifecycle_test.go" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/broker/handle_connect.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/broker/handle_connect.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/handle_connect_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/handle_disconnect.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/broker/handle_disconnect.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/handle_disconnect_test.go" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/broker/handle_pingreq.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/broker/handle_pingreq.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/handle_pingreq_test.go" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/broker/handle_publish.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/broker/handle_publish.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/handle_publish_test.go" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/broker/handle_subscribe.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/broker/handle_subscribe.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/handle_subscribe_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/handler_failures_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/helpers_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/qos_negotiation_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/subscriptions.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/broker/subscriptions.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/topic_registry.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/broker/topic_registry.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/broker/topic_registry_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/packets/ack_packets_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/packets/connect_test.go" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/internal/packets/publish.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/packets/publish.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/internal/packets/subscribe.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/packets/subscribe.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/packets/publish_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/packets/subscribe_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/protocol/protocol_test.go" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/main" beforeDir="false" afterPath="$PROJECT_DIR$/main" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -109,6 +111,9 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/.oldtests/protocol" />
+      <recent name="$PROJECT_DIR$/.oldtests/packets" />
+      <recent name="$PROJECT_DIR$/.oldtests/broker" />
       <recent name="$PROJECT_DIR$/internal/broker" />
       <recent name="$PROJECT_DIR$/internal/utils" />
     </key>

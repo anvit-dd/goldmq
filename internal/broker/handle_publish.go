@@ -3,12 +3,13 @@ package broker
 import (
 	"fmt"
 	"log"
+	"time"
 
 	"github.com/anvit-dd/goldmq/internal/packets"
 )
 
 func (b *Broker) HandlePUBLISH(c *Client, fixedHeader byte, payload []byte) (bool, error) {
-	b.touchClient(c)
+	c.LastPacket = time.Now()
 	pp, err := packets.ParsePublish(fixedHeader, payload)
 	if err != nil {
 		log.Printf("%v", err)
@@ -29,17 +30,29 @@ func (b *Broker) HandlePUBLISH(c *Client, fixedHeader byte, payload []byte) (boo
 	log.Printf("PUBLISH topic=%s matches=%d", pp.TopicName, len(matches))
 
 	for clientID, qos := range matches {
-		subClient, ok := b.getClient(clientID)
+		subClient, ok := b.GetConnectedClient(clientID)
 		if !ok {
 			continue
 		}
 		negQoS := min(qos, pp.QoS)
-		subpp, err := pp.EncodePublishPacket(negQoS)
+		// message id 0 for qos0
+		nextMessageID := uint16(0)
+		if negQoS > 0 {
+			nextMessageID = subClient.Session.NextOutboundPacketID()
+		}
+		subpp, err := pp.EncodePublishPacket(nextMessageID, negQoS)
 		if err != nil {
 			log.Printf("error: %v", err)
 			continue
 		}
 		if err := subClient.Enqueue(subpp); err != nil {
+			log.Printf(
+				"drop publish: client=%s topic=%s qos=%d err=%v",
+				clientID,
+				pp.TopicName,
+				negQoS,
+				err,
+			)
 			continue
 		}
 	}

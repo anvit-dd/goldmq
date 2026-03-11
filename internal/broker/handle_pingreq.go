@@ -2,15 +2,21 @@ package broker
 
 import (
 	"log"
+	"time"
 
 	"github.com/anvit-dd/goldmq/internal/packets"
 )
 
 func (b *Broker) HandlePINGREQ(client *Client) {
-	b.touchClient(client)
+	client.LastPacket = time.Now()
+
+	clientID := ""
+	if client.Session != nil {
+		clientID = client.Session.ClientID
+	}
 
 	log.Printf("PINGREQ received from client=%s addr=%s",
-		client.ID,
+		clientID,
 		client.Conn.RemoteAddr(),
 	)
 
@@ -19,7 +25,7 @@ func (b *Broker) HandlePINGREQ(client *Client) {
 	err := client.Enqueue(packet)
 	if err != nil {
 		log.Printf("Failed to send PINGRESP to client=%s addr=%s: %v",
-			client.ID,
+			clientID,
 			client.Conn.RemoteAddr(),
 			err,
 		)
@@ -28,7 +34,7 @@ func (b *Broker) HandlePINGREQ(client *Client) {
 	}
 
 	log.Printf("PINGRESP sent to client=%s addr=%s",
-		client.ID,
+		clientID,
 		client.Conn.RemoteAddr(),
 	)
 }

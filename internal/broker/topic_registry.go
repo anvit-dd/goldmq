@@ -13,6 +13,7 @@ type Node struct {
 	Hash     *Node
 	Subs     map[string]byte
 }
+
 type TopicRegistry struct {
 	root *Node
 	mu   sync.RWMutex
@@ -36,6 +37,7 @@ func (tr *TopicRegistry) Add(filter, clientID string, qos byte) error {
 				node.Plus = NewNode()
 			}
 			node = node.Plus
+
 		case "#":
 			if node.Hash == nil {
 				node.Hash = NewNode()
@@ -43,6 +45,7 @@ func (tr *TopicRegistry) Add(filter, clientID string, qos byte) error {
 			node = node.Hash
 			node.Subs[clientID] = qos
 			return nil
+
 		default:
 			if node.Children[part] == nil {
 				node.Children[part] = NewNode()
@@ -54,6 +57,7 @@ func (tr *TopicRegistry) Add(filter, clientID string, qos byte) error {
 			node.Subs[clientID] = qos
 		}
 	}
+
 	return nil
 }
 
@@ -66,6 +70,7 @@ func (tr *TopicRegistry) RemoveClient(clientID string) {
 		if n == nil {
 			return
 		}
+
 		delete(n.Subs, clientID)
 
 		for _, child := range n.Children {
@@ -82,9 +87,9 @@ func (tr *TopicRegistry) Match(topic string) map[string]byte {
 	tr.mu.RLock()
 	defer tr.mu.RUnlock()
 
-	filterParts := strings.Split(topic, "/")
+	parts := strings.Split(topic, "/")
 	acc := make(map[string]byte)
-	depthSearch(filterParts, 0, tr.root, acc)
+	depthSearch(parts, 0, tr.root, acc)
 	return acc
 }
 
@@ -92,6 +97,7 @@ func depthSearch(parts []string, index int, node *Node, subs map[string]byte) {
 	if node == nil {
 		return
 	}
+
 	if node.Hash != nil {
 		for id, qos := range node.Hash.Subs {
 			if cur, ok := subs[id]; !ok || qos > cur {
@@ -99,6 +105,7 @@ func depthSearch(parts []string, index int, node *Node, subs map[string]byte) {
 			}
 		}
 	}
+
 	if index == len(parts) {
 		for id, qos := range node.Subs {
 			if cur, ok := subs[id]; !ok || qos > cur {
@@ -107,7 +114,9 @@ func depthSearch(parts []string, index int, node *Node, subs map[string]byte) {
 		}
 		return
 	}
+
 	part := parts[index]
+
 	if child, ok := node.Children[part]; ok {
 		depthSearch(parts, index+1, child, subs)
 	}
@@ -124,8 +133,7 @@ func NewNode() *Node {
 }
 
 func CreateTopicRegistry() *TopicRegistry {
-	rootNode := NewNode()
 	return &TopicRegistry{
-		root: rootNode,
+		root: NewNode(),
 	}
 }

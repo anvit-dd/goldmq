@@ -1,12 +1,10 @@
 package broker
 
-type Subscription struct {
-	ClientID string
-	QoS      byte
-}
+import "time"
 
-func CreateSubscription(c *Client, qos byte) (*Subscription, error) {
-	var sub Subscription
-	sub = Subscription{ClientID: c.ID, QoS: qos}
-	return &sub, nil
+type SessionSubscription struct {
+	QoS               byte
+	RetainAsPublished bool
+	RetainHandling    byte
+	CreatedAt         time.Time
 }

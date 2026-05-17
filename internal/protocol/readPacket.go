@@ -19,7 +19,7 @@ func ReadPacket(packet net.Conn) (byte, []byte, error) {
 		return 0, nil, fmt.Errorf("failed to read remaining length: %w", err)
 	}
 	if remLength > MaxRemainingLength {
-		return 0, nil, fmt.Errorf("remaining length exceeded max limit: %w", err)
+		return 0, nil, fmt.Errorf("remaining length exceeded max limit: %d", remLength)
 	}
 	payLoad := make([]byte, remLength)
 

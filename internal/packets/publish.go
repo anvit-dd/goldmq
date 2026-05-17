@@ -30,6 +30,9 @@ func ParsePublish(fixedHeader byte, payload []byte) (PublishPacket, error) {
 	if int(pp.QoS) > 2 {
 		return pp, errors.New("QoS level is exceeding 2")
 	}
+	if pp.QoS == 3 {
+		return pp, errors.New("QoS level is reserved")
+	}
 
 	if pp.Dup && pp.QoS == 0 {
 		return pp, errors.New("DUP must be 0 for QoS 0")
@@ -54,6 +57,9 @@ func ParsePublish(fixedHeader byte, payload []byte) (PublishPacket, error) {
 		if err != nil {
 			return pp, err
 		}
+		if messageID == 0 {
+			return pp, errors.New("packet id must be non-zero")
+		}
 		pp.MessageID = messageID
 	}
 
@@ -63,6 +69,10 @@ func ParsePublish(fixedHeader byte, payload []byte) (PublishPacket, error) {
 }
 
 func (pp *PublishPacket) EncodePublishPacket(nextMsgID uint16, subQos byte) ([]byte, error) {
+	return pp.EncodePublishPacketWithDup(nextMsgID, subQos, pp.Dup)
+}
+
+func (pp *PublishPacket) EncodePublishPacketWithDup(nextMsgID uint16, subQos byte, dup bool) ([]byte, error) {
 	if subQos > 2 {
 		return nil, fmt.Errorf("invalid qos %d", subQos)
 	}
@@ -95,7 +105,7 @@ func (pp *PublishPacket) EncodePublishPacket(nextMsgID uint16, subQos byte) ([]b
 	encodedRemLength := protocol.EncodeRemainingLength(remLength)
 
 	dupFlag := byte(0)
-	if pp.Dup {
+	if dup {
 		dupFlag = 1
 	}
 	retainFlag := byte(0)
@@ -112,9 +122,5 @@ func (pp *PublishPacket) EncodePublishPacket(nextMsgID uint16, subQos byte) ([]b
 
 // Only for QoS 1
 func (pp *PublishPacket) CreatePUBACK() []byte {
-	pubACK := make([]byte, 4)
-	pubACK[0] = protocol.PUBACK<<4 | 0x00
-	pubACK[1] = 0x02
-	binary.BigEndian.PutUint16(pubACK[2:], pp.MessageID)
-	return pubACK
+	return CreatePacketIDPacket(protocol.PUBACK, 0x00, pp.MessageID)
 }

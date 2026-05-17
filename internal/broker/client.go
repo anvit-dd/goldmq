@@ -13,10 +13,12 @@ type Client struct {
 	Conn       net.Conn
 	Broker     *Broker
 	Session    *Session
+	Username   string
 	LastPacket time.Time
 	SendQ      chan []byte
 	Done       chan struct{}
 	closeOnce  sync.Once
+	graceful   bool
 }
 
 type Session struct {
@@ -29,7 +31,17 @@ type Session struct {
 	InFlightIn      map[uint16]*InFlightIn
 	InFlightOut     map[uint16]*InFlightOut
 	Pending         []*packets.PublishPacket
+	Queue           []QueuedMessage
+	NextQueueSeq    uint64
+	Will            *WillMessage
 	mu              sync.RWMutex
+}
+
+type WillMessage struct {
+	Topic   string
+	Payload []byte
+	QoS     byte
+	Retain  bool
 }
 
 func (c *Client) Close() {
@@ -55,7 +67,9 @@ func NewSession() *Session {
 		InFlightIn:    map[uint16]*InFlightIn{},
 		InFlightOut:   map[uint16]*InFlightOut{},
 		Pending:       make([]*packets.PublishPacket, 0),
+		Queue:         make([]QueuedMessage, 0),
 		NextPacketID:  1,
+		NextQueueSeq:  1,
 	}
 }
 
@@ -75,6 +89,17 @@ func (s *Session) NextOutboundPacketID() uint16 {
 	}
 
 	return packetID
+}
+
+func (s *Session) NextQueueID() uint64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	seq := s.NextQueueSeq
+	s.NextQueueSeq++
+	if s.NextQueueSeq == 0 {
+		s.NextQueueSeq = 1
+	}
+	return seq
 }
 
 //func (s *Session) AttachClient(c *Client) {
@@ -110,4 +135,42 @@ func (c *Client) StartWriter() {
 			}
 		}
 	}()
+	go c.retryInflight()
+}
+
+func (c *Client) retryInflight() {
+	interval := c.Broker.config.RetryInterval
+	if interval <= 0 {
+		interval = 5 * time.Second
+	}
+	ticker := time.NewTicker(interval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-c.Done:
+			return
+		case <-ticker.C:
+			if c.Session == nil {
+				continue
+			}
+			c.Session.mu.Lock()
+			for packetID, inflight := range c.Session.InFlightOut {
+				if inflight == nil || inflight.Message == nil {
+					continue
+				}
+				qos := inflight.QoS
+				if qos == 0 {
+					continue
+				}
+				packet, err := inflight.Message.EncodePublishPacketWithDup(packetID, qos, true)
+				if err != nil {
+					continue
+				}
+				inflight.RetryCount++
+				c.Broker.metrics.IncRetries()
+				_ = c.Enqueue(packet)
+			}
+			c.Session.mu.Unlock()
+		}
+	}
 }

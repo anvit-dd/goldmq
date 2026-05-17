@@ -32,6 +32,9 @@ func ParseSubscribe(fixedHeader byte, payload []byte) (SubscribePacket, error) {
 		return sp, fmt.Errorf("error occurred while parsing: %w", err)
 	}
 	sp.MessageID = msgID
+	if sp.MessageID == 0 {
+		return sp, errors.New("packet id must be non-zero")
+	}
 
 	for cnt < len(payload) {
 		var filter Filter

@@ -21,6 +21,10 @@ type ConnectPacket struct {
 	Password []byte
 }
 
+func (c *ConnectPacket) WillQoS() byte {
+	return c.WillQos()
+}
+
 func (c *ConnectPacket) HasUsername() bool {
 	return (c.ConnectFlag & 0x80) != 0 //  Check 7th bit
 }
@@ -102,6 +106,9 @@ func ParseCONNECT(payload []byte) (ConnectPacket, error) {
 			return cp, fmt.Errorf("invalid will flags when will flag is 0")
 		}
 	}
+	if willFlag && cp.WillQos() == 3 {
+		return cp, fmt.Errorf("invalid will qos")
+	}
 
 	// Keep Alive
 	keepAlive, err := protocol.ReadUint16(payload, &cnt)
@@ -149,6 +156,10 @@ func ParseCONNECT(payload []byte) (ConnectPacket, error) {
 			return cp, err
 		}
 		cp.Password = password
+	}
+
+	if cnt != len(payload) {
+		return cp, fmt.Errorf("unexpected trailing connect payload bytes")
 	}
 
 	return cp, nil

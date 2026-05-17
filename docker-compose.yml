@@ -1,12 +1,16 @@
 services:
-  app:
+  goldmq:
     build:
       context: .
       dockerfile: Dockerfile
       target: prod
     restart: unless-stopped
     ports:
-      - ${PORT}:${PORT}
-    environment:
-      APP_ENV: ${APP_ENV}
-      PORT: ${PORT}
+      - "1883:1883"
+      - "8080:8080"
+    volumes:
+      - goldmq-data:/app/data
+    command: ["./goldmq", "-data", "/app/data"]
+
+volumes:
+  goldmq-data:
